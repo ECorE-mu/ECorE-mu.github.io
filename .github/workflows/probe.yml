@@ -1,0 +1,19 @@
+name: probe
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: egress
+        run: curl -s https://ifconfig.me; echo
+      - name: probe
+        run: |
+          for u in "/" "/events" "/events/" "/randomxyz-9f3a"; do
+            for m in GET POST; do
+              b=/tmp/b
+              code=$(curl -s -o $b -w "%{http_code}" -X $m "https://atlantis-ext.myopenpass.com$u" -H 'X-GitHub-Event: ping' -H 'Content-Type: application/json' -d '{}')
+              echo "$m $u -> $code : $(head -c 160 $b | tr -d '\r\n')"
+            done
+          done
